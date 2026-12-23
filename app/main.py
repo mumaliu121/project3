@@ -37,7 +37,7 @@ def get_connection(database: str | None = None) -> pymysql.connections.Connectio
 def init_db() -> None:
     """确保目标数据库存在并建表（幂等）。"""
     conn = get_connection(database=None)
-    with conn:
+    try:
         with conn.cursor() as cur:
             cur.execute(
                 f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}` "
@@ -53,7 +53,8 @@ def init_db() -> None:
                 )
                 """
             )
-    conn.close()
+    finally:
+        conn.close()
 
 
 def ping() -> int:

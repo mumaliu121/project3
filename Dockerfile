@@ -1,4 +1,7 @@
-FROM python:3.13-slim
+# 基础镜像可用 PYTHON_IMAGE 环境变量覆盖（本机已缓存 python:3.11-slim，
+# 离线/被墙环境跑起来更快；CI 上走官方 registry 也兼容）
+ARG PYTHON_IMAGE=python:3.11-slim
+FROM ${PYTHON_IMAGE}
 
 WORKDIR /srv/app
 

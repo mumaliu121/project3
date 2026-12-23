@@ -3,14 +3,15 @@ name: project3
 
 services:
   db:
-    image: mysql:8.0
+    # 本机能从 docker.1ms.run 拉取（CI 走官方 registry 时可用 DB_IMAGE=mysql:8.0 覆盖）
+    image: ${DB_IMAGE:-docker.1ms.run/library/mysql:latest}
     container_name: project3-db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpass}
       MYSQL_DATABASE: ${DB_NAME:-project3}
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
