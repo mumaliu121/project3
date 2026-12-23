@@ -1,0 +1,79 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [README.md, "**/*.md"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: Lint + Test
+    runs-on: ubuntu-latest
+
+    services:
+      # 与 docker-compose 中 MySQL 一致的测试数据库，供集成测试使用
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpass
+          MYSQL_DATABASE: project3
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -prootpass"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=30
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: project3
+      DB_USER: root
+      DB_PASSWORD: rootpass
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests (集成测试 + 单元测试)
+        run: python -m unittest discover -s tests -v
+
+      - name: Build Docker image
+        run: docker build -t project3/app:${{ github.sha }} .
+
+  deploy:
+    name: Deploy
+    # 仅 main 分支的 push 触发部署，且依赖 CI 通过
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show secret presence (不打印明文)
+        env:
+          P3: ${{ secrets.PROJECT3 }}
+        run: |
+          # P3 通过 GITHUB_ENV 注入真实值；echo 只提示是否已设置，避免打印明文
+          echo "PROJECT3 secret is $([ -n "$P3" ] && echo 'set' || echo 'MISSING')"
+
+      - name: Deploy (placeholder)
+        env:
+          P3: ${{ secrets.PROJECT3 }}
+        # 把部署目标换成你的服务器 / 容器编排命令
+        run: |
+          set -e
+          # 示例：远程部署（按需替换 IP / 用户 / 命令）
+          # ssh deploy@<your-server> "docker compose pull && docker compose up -d"
+          echo "Deploy pipeline ran; PROJECT3 secret length=${#P3}"

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 环境（真实密钥/密码不入库，参考 .env.example）
+.env
+
+# Docker
+*.tar
+db_data/
+
+# IDE
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: project3-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-project3}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${DB_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    container_name: project3-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-project3}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-rootpass}
+    ports:
+      - "${FLASK_PORT:-8000}:8000"
+    command: python -m app.main
+
+volumes:
+  db_data:
