@@ -1,3 +1,6 @@
+# 显式指定 Compose 项目名，Docker Desktop 的 Containers 界面会按此名分组（集合）
+name: project3
+
 services:
   db:
     image: mysql:8.0
